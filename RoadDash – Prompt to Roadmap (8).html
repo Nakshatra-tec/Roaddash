@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RoadDash – Prompt to Roadmap</title>
+<meta name="claude:search" content="RoadDash turns any goal you type into a gamified, Duolingo-style learning roadmap with an AI-generated path of lessons. Your roadmaps are saved to your account, listed on the home screen, and can be edited. Styled like a speedy blue-sky zone runner with golden rings as points, a dashing runner and checkered ground.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--sky1:#3aa0ff;--sky2:#bfe6ff;--card:#fff;--ink:#16345c;--mute:#5d7aa0;--blue:#1d6fe8;--blued:#1450b0;--gold:#ffc800;--goldd:#d9a000;--green:#58cc02;--greend:#46a302;--lock:#c9d7e8;--lockd:#a9bbd2;--ground1:#3f9b2a;--ground2:#8a5a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#0b1d4d;--sky2:#2a4a9a;--card:#16254a;--ink:#eaf2ff;--mute:#9db6e0;--lock:#34476f;--lockd:#263659;--ground1:#2c6e1e;--ground2:#5a3a1b}}
+:root[data-theme="dark"]{--sky1:#0b1d4d;--sky2:#2a4a9a;--card:#16254a;--ink:#eaf2ff;--mute:#9db6e0;--lock:#34476f;--lockd:#263659;--ground1:#2c6e1e;--ground2:#5a3a1b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,"Segoe UI",system-ui,sans-serif;font-weight:800;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2) 70%);min-height:100vh;overflow-x:hidden}
+.cloud{position:fixed;top:12vh;width:120px;height:40px;background:#fff;border-radius:40px;opacity:.7;animation:drift 38s linear infinite;z-index:0}
+.cloud:before{content:"";position:absolute;left:20px;top:-18px;width:56px;height:46px;background:#fff;border-radius:50%}
+.cloud.b{top:34vh;transform:scale(.7);animation-duration:55s;animation-delay:-20s}
+@keyframes drift{from{left:-160px}to{left:105vw}}
+.bar{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:3px solid var(--lock)}
+.logo{font-weight:900;font-size:22px;color:var(--blue);letter-spacing:-.5px;margin-right:auto;font-style:italic}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:var(--lock);font-size:15px}
+.ring{display:inline-block;width:18px;height:18px;border-radius:50%;border:4px solid var(--gold);box-shadow:inset 0 0 0 2px var(--goldd),0 0 0 2px var(--goldd);animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotateY(360deg)}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 140px}
+.hero{background:var(--card);border-radius:22px;border:3px solid var(--lock);border-bottom-width:7px;padding:18px;margin-bottom:16px}
+.hero h1{margin:0 0 4px;font-size:26px;font-weight:900}
+.hero p{margin:0 0 12px;color:var(--mute)}
+textarea,.inp{width:100%;border:3px solid var(--lock);border-radius:16px;padding:12px;font:inherit;background:transparent;color:var(--ink);margin-bottom:8px}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,.inp:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.chip{border:2px solid var(--lock);background:transparent;color:var(--mute);border-radius:14px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-size:17px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--blue);box-shadow:0 5px 0 var(--blued);cursor:pointer;transition:transform .08s,box-shadow .08s;margin-bottom:8px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blued)}
+.btn.g{background:var(--green);box-shadow:0 5px 0 var(--greend)}
+.btn:disabled{background:var(--lock);box-shadow:0 5px 0 var(--lockd);color:var(--mute);cursor:not-allowed}
+.err{color:#e5484d;margin-top:6px;font-size:14px}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
+.htitle{color:#fff;font-size:26px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.25);margin:4px 0 2px}
+.who{color:#fff;opacity:.9;font-size:13px;margin-bottom:14px}
+.rcard{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--lock);border-bottom-width:7px;border-radius:20px;padding:14px 16px;margin-bottom:12px;cursor:pointer;animation:up .3s ease-out}
+.rcard:active{transform:translateY(3px);border-bottom-width:4px}
+.rcard b{display:block;font-size:18px;font-weight:900}
+.rcard small{color:var(--mute);font-size:13px}
+.mp{height:10px;border-radius:8px;background:var(--lock);overflow:hidden;margin-top:8px}.mp i{display:block;height:100%;background:var(--gold)}
+.empty{text-align:center;color:#fff;margin:26px 0}
+.top{display:flex;gap:8px;margin-bottom:6px}
+.mini{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;background:var(--card);color:var(--blue);box-shadow:0 3px 0 var(--lock);cursor:pointer}
+.mini.sp{margin-left:auto}
+#road{position:relative}
+.rtitle{text-align:center;font-size:24px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);margin:10px 0 4px}
+.rsub{text-align:center;color:#fff;opacity:.9;margin-bottom:6px}
+.prog{height:16px;border-radius:10px;background:rgba(255,255,255,.45);overflow:hidden;margin:10px 0 26px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe66b);border-radius:10px;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px}
+.path:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;border-radius:6px;background:repeating-linear-gradient(0deg,#ffffff88 0 14px,transparent 14px 28px);z-index:0}
+.node{position:relative;z-index:1;width:86px;height:80px;border-radius:50%;border:0;font:inherit;font-size:30px;color:#fff;cursor:pointer;background:var(--lock);box-shadow:0 8px 0 var(--lockd);display:grid;place-items:center;transition:transform .1s,box-shadow .1s}
+.node:active{transform:translateY(6px);box-shadow:0 2px 0 var(--lockd)}
+.node.done{background:var(--gold);box-shadow:0 8px 0 var(--goldd)}
+.node.cur{background:var(--blue);box-shadow:0 8px 0 var(--blued);animation:bob 1s ease-in-out infinite}
+.node.locked{cursor:not-allowed}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.node.cur:after{content:"START";position:absolute;top:-34px;background:var(--card);color:var(--blue);border:3px solid var(--lock);border-radius:12px;padding:3px 10px;font-size:13px;letter-spacing:1px;animation:bob 1s ease-in-out infinite}
+.label{position:absolute;left:100px;width:130px;font-size:13px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);text-align:left;line-height:1.2}
+.node.flip .label{left:auto;right:100px;text-align:right}
+#runner{position:absolute;z-index:3;width:46px;height:46px;margin:-52px 0 0 20px;transition:left .9s cubic-bezier(.5,0,.2,1),top .9s cubic-bezier(.5,0,.2,1);pointer-events:none}
+#runner i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6fb4ff,#1d6fe8 60%,#0e3f93);box-shadow:0 0 0 3px #0e3f93,0 6px 0 rgba(0,0,0,.25);position:relative;animation:roll .5s linear infinite}
+#runner i:before,#runner i:after{content:"";position:absolute;top:-8px;width:0;height:0;border:8px solid transparent;border-bottom:16px solid #0e3f93}
+#runner i:before{left:2px;transform:rotate(-30deg)}#runner i:after{right:2px;transform:rotate(30deg)}
+#runner.dash i{animation-duration:.12s}
+#runner.dash:before{content:"";position:absolute;right:46px;top:8px;width:110px;height:30px;background:repeating-linear-gradient(0deg,#fff 0 3px,transparent 3px 9px);opacity:.9;animation:zip .25s linear infinite;border-radius:20px}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes zip{50%{opacity:.3;transform:translateX(-10px)}}
+.burst{position:absolute;width:16px;height:16px;border-radius:50%;border:4px solid var(--gold);z-index:5;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+.ground{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:10;background:linear-gradient(var(--ground1) 0 10px,transparent 10px),repeating-linear-gradient(90deg,var(--ground2) 0 40px,color-mix(in srgb,var(--ground2) 75%,#000) 40px 80px);background-size:100% 100%,80px 100%;animation:run 1.2s linear infinite;border-top:4px solid var(--ground1)}
+@keyframes run{to{background-position:0 0,-80px 0}}
+.modal{position:fixed;inset:0;z-index:50;background:#0008;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet h2{margin:0 0 4px;font-size:22px;font-weight:900}
+.sheet p{margin:0 0 12px;color:var(--mute)}
+.task{display:flex;gap:10px;align-items:center;padding:11px 12px;border:3px solid var(--lock);border-radius:14px;margin-bottom:8px;cursor:pointer;user-select:none}
+.task.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,transparent)}
+.task b{width:24px;height:24px;border-radius:8px;border:3px solid var(--lock);display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
+.task.on b{background:var(--green);border-color:var(--green)}
+.x{background:none;border:0;color:var(--mute);font:inherit;width:100%;margin-top:4px;cursor:pointer}
+.x.r{color:#e5484d}
+.ed{border:3px solid var(--lock);border-radius:16px;padding:10px;margin-bottom:10px}
+.ed textarea{min-height:70px}
+.spin{display:none;text-align:center;margin:26px 0;color:#fff}
+.spin.on{display:block}
+.spin .orb{width:46px;height:46px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6fb4ff,#1d6fe8 60%,#0e3f93);box-shadow:0 0 0 3px #0e3f93;animation:roll .5s linear infinite}
+.av{border:0;width:38px;height:38px;border-radius:50%;background:var(--lock);font-size:22px;cursor:pointer}.pc{text-align:center}.bigav{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:var(--lock);box-shadow:0 6px 0 var(--lockd)}.stats{display:flex;gap:8px;margin-top:12px}.stat{flex:1;background:var(--lock);border-radius:14px;padding:10px 4px}.stat b{display:block;font-size:20px}.stat small{color:var(--mute);font-size:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0;text-align:center}.cal i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:14px}.cal .dh{color:var(--mute);font-size:12px;aspect-ratio:auto}.dd{background:var(--lock)}.dd.on{background:var(--gold);color:#5a3d00;box-shadow:0 3px 0 var(--goldd)}.dd.td{outline:3px solid var(--blue)}.cm{display:flex;align-items:center;justify-content:space-between}
+.avs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.avb{width:48px;height:48px;border-radius:50%;border:3px solid var(--lock);background:transparent;font-size:24px;cursor:pointer}.avb.on{border-color:var(--blue);background:var(--lock)}.sec{color:#fff;font-size:20px;font-weight:900;margin:18px 0 8px;text-shadow:0 2px 0 rgba(0,0,0,.25)}.rcard.act{border-color:var(--blue)}
+.track{position:relative;height:96px;margin:2px 0 14px;overflow:hidden;border-radius:18px;background:rgba(255,255,255,.28)}
+.track:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,var(--ground2) 0 20px,color-mix(in srgb,var(--ground2) 75%,#000) 20px 40px);background-size:40px 100%;border-top:4px solid var(--ground1);animation:run2 .6s linear infinite}
+@keyframes run2{to{background-position:-40px 0}}
+.rr{position:absolute;left:8%;bottom:14px;animation:hop .5s ease-in-out infinite}
+.rr:before{content:"";position:absolute;right:70px;top:24px;width:60px;height:22px;background:repeating-linear-gradient(0deg,#fff 0 3px,transparent 3px 8px);opacity:.8;animation:zip .25s linear infinite;border-radius:12px}
+@keyframes hop{50%{transform:translateY(-7px)}}
+.lg{transform-box:view-box;transform-origin:40px 50px;animation:leg .25s ease-in-out infinite alternate}.l2{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.sc{transform-box:view-box;transform-origin:22px 34px;animation:fl .3s ease-in-out infinite alternate}
+@keyframes fl{to{transform:skewY(-10deg) scaleX(1.15)}}
+.tr{position:absolute;bottom:40px;width:18px;height:18px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 0 2px var(--goldd);animation:rg 4s linear infinite}
+@keyframes rg{0%{left:100%;opacity:1}72%{left:24%;opacity:1;transform:scale(1)}78%{left:22%;opacity:0;transform:scale(1.9)}100%{left:22%;opacity:0}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="cloud"></div><div class="cloud b"></div>
+<div class="bar"><div class="logo">RoadDash</div>
+<div class="pill"><span class="ring"></span><span id="rings">0</span> rings</div>
+<div class="pill">🔥 <span id="streak">0</span></div><button class="av" id="me" aria-label="Profile">🦔</button></div>
+<main>
+<section id="home">
+<div class="htitle" id="ht">Your roadmaps</div>
+<div class="who" id="who">Loading your roadmaps…</div>
+<div class="track" aria-hidden="true"><span class="tr"></span><span class="tr" style="animation-delay:-1s"></span><span class="tr" style="animation-delay:-2s"></span><span class="tr" style="animation-delay:-3s"></span>
+<div class="rr"><svg viewBox="0 0 80 70" width="78" height="68"><g class="sc"><path d="M22 30 L2 22 L8 32 L0 40 L22 38Z" fill="#ffc800"/></g><g class="lg l1"><ellipse cx="34" cy="62" rx="10" ry="5" fill="#e5484d"/></g><g class="lg l2"><ellipse cx="46" cy="62" rx="10" ry="5" fill="#e5484d"/></g><path d="M26 18 L22 3 L37 13Z M54 18 L58 3 L43 13Z" fill="#1d6fe8"/><circle cx="40" cy="36" r="22" fill="#1d6fe8"/><ellipse cx="46" cy="43" rx="13" ry="11" fill="#ffe0bd"/><ellipse cx="37" cy="30" rx="7" ry="8" fill="#fff"/><ellipse cx="51" cy="30" rx="7" ry="8" fill="#fff"/><circle cx="40" cy="31" r="3.2" fill="#16345c"/><circle cx="54" cy="31" r="3.2" fill="#16345c"/><path d="M42 48 Q50 53 58 47" stroke="#16345c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div>
+<button class="btn g" id="add">＋ Add new roadmap</button>
+<div id="list"></div>
+</section>
+<section class="hero hide" id="hero">
+<h1>What’s your goal?</h1>
+<p>Tell me anything you want to learn or build. I’ll turn it into a dash-to-the-finish roadmap.</p>
+<textarea id="prompt" placeholder="e.g. Learn guitar in 3 months, or launch my first online store"></textarea>
+<div class="chips" id="chips"></div>
+<button class="btn" id="go">Generate roadmap</button>
+<button class="x" id="cancel">Back to my roadmaps</button>
+<div class="err" id="err"></div>
+<div class="note">AI by Claude · uses your claude.ai sign-in, so no keys needed</div>
+</section>
+<div class="spin" id="spin"><div class="orb"></div><div style="margin-top:10px">Charging spin dash…</div></div>
+<section id="road" class="hide">
+<div class="top"><button class="mini" id="back">← My roadmaps</button><button class="mini sp" id="edit">✎ Edit</button></div>
+<div class="rtitle" id="rt"></div><div class="rsub" id="rs"></div>
+<div class="prog"><i id="pb"></i></div>
+<div class="path" id="path"><div id="runner"><i></i></div></div>
+</section>
+<section id="prof" class="hide"></section>
+</main>
+<div class="ground"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);k.forEach(c=>e.append(c));return e};
+let col=null,roads=[],profiles=[],smap={},stats={streak:0,last:'',days:[]},cur=null,loaded=false,onHome=true,view='home',active='main';
+const rememberActive=()=>{};
+let acct={name:'',color:'',signed:false};
+const P=()=>[{id:'main',name:acct.name||'Player',created:0}];
+const me=()=>P()[0];
+function avatarFill(e){e.textContent=(acct.name||'P').trim().charAt(0).toUpperCase();e.style.background=acct.color||'';if(acct.color)e.style.color='#fff'}
+const mine=()=>roads.filter(r=>r.pid===active);
+function sync(){if(!P().some(p=>p.id===active))active=P()[0].id;stats=smap[active]||(smap[active]={streak:0,last:'',days:[]})}
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function liveStreak(){const l=stats.last;if(!l)return 0;return l===new Date().toDateString()||l===new Date(Date.now()-864e5).toDateString()?stats.streak:0}
+const LK="roaddash.v2";
+function lsave(){try{localStorage.setItem(LK,JSON.stringify({roads,profiles,smap}))}catch(e){}}
+function lload(){try{const j=JSON.parse(localStorage.getItem(LK)||"null");if(j){roads=j.roads||[];profiles=j.profiles||[];smap=j.smap||{}}}catch(e){}sync()}
+function parse(id,d){try{return{id,pid:d.pid||'main',title:d.title||"Roadmap",summary:d.summary||"",done:d.done||0,rings:d.rings||0,created:d.created||0,stages:JSON.parse(d.stages||"[]")}}catch(e){return null}}
+const ser=r=>({kind:"road",pid:r.pid||'main',title:r.title,summary:r.summary,done:r.done,rings:r.rings,created:r.created,stages:JSON.stringify(r.stages)});
+async function persist(r){
+  const i=roads.findIndex(x=>x.id===r.id);if(i<0)roads.unshift(r);else roads[i]=r;
+  if(col){try{await col.doc(r.id).set(ser(r))}catch(e){}}else lsave();
+}
+async function persistStats(){if(col){try{await col.doc(active==='main'?'stats':'stats_'+active).set({kind:'stats',pid:active,streak:stats.streak,last:stats.last,days:JSON.stringify(stats.days||[])})}catch(e){}}else lsave()}
+async function removeRoad(r){roads=roads.filter(x=>x.id!==r.id);if(col){try{await col.doc(r.id).delete()}catch(e){}}else lsave()}
+function useLocal(){col=null;loaded=true;lload();$("who").textContent="Guest mode: saved on this device only";home()}
+function init(){lload();loaded=true;$("who").textContent="Saved on this device";home()}
+function hud(){$("rings").textContent=mine().reduce((a,r)=>a+(r.rings||0),0);$("streak").textContent=liveStreak();avatarFill($("me"))}
+function show(v){["home","hero","road","prof"].forEach(x=>$(x).classList.toggle("hide",x!==v));onHome=v==="home";view=v}
+function home(){
+  show("home");hud();$("ht").textContent=acct.name?acct.name+'’s roadmaps':'Your roadmaps';const L=$("list");L.replaceChildren();
+  if(loaded&&!mine().length)L.append(el("div",{className:"empty",textContent:"No roadmaps yet. Add your first one and start dashing!"}));
+  mine().forEach(r=>{
+    const n=r.stages.length||1;
+    const c=el("button",{className:"rcard",onclick:()=>openRoad(r)},
+      el("b",{textContent:r.title}),
+      el("small",{textContent:Math.min(r.done,r.stages.length)+" of "+r.stages.length+" stages · "+r.rings+" rings"+(r.done>=r.stages.length&&r.stages.length?" · Complete 🏁":"")}),
+      el("div",{className:"mp"},el("i",{style:"width:"+Math.min(100,r.done/n*100)+"%"})));
+    L.append(c)});
+}
+const EX=["Learn Spanish for travel","Build a mobile app","Run my first 10K","Start a YouTube channel"];
+EX.forEach(t=>$("chips").append(el("button",{className:"chip",textContent:t,onclick:()=>{$("prompt").value=t}})));
+$("add").onclick=()=>{$("err").textContent="";$("prompt").value="";show("hero")};
+$("cancel").onclick=home;$("back").onclick=home;
+function openRoad(r){cur=r;show("road");renderRoad()}
+function renderRoad(){
+  const r=cur;$("rt").textContent=r.title;$("rs").textContent=r.summary||"";hud();
+  const p=$("path");[...p.querySelectorAll(".node")].forEach(n=>n.remove());
+  r.stages.forEach((s,i)=>{
+    const st=i<r.done?"done":i===r.done?"cur":"locked";
+    const n=el("button",{className:"node "+st+(Math.sin(i*1.2)<0?" flip":""),onclick:()=>open(i)},(st==="done"?"★":st==="cur"?"▶":"🔒"),el("span",{className:"label",textContent:s.title}));
+    n.style.transform="translateX("+Math.round(Math.sin(i*1.2)*62)+"px)";n.dataset.i=i;p.append(n)});
+  $("pb").style.width=(Math.min(r.done,r.stages.length)/Math.max(1,r.stages.length)*100)+"%";
+  if(r.done>=r.stages.length)$("rs").textContent="🏁 Goal reached! Edit the roadmap to keep going.";
+  requestAnimationFrame(()=>place(Math.min(r.done,r.stages.length-1),false));
+}
+function place(i,anim){
+  const n=document.querySelector('.node[data-i="'+i+'"]');if(!n)return;const rn=$("runner");
+  if(!anim)rn.style.transition="none";
+  rn.style.left=(n.getBoundingClientRect().left-$("path").getBoundingClientRect().left)+"px";rn.style.top=n.offsetTop+"px";
+  if(!anim)requestAnimationFrame(()=>rn.style.transition="");
+}
+function burst(e,n){
+  const pr=$("path").getBoundingClientRect(),r=e.getBoundingClientRect();
+  for(let k=0;k<n;k++){const b=el("div",{className:"burst"});
+    b.style.left=(r.left-pr.left+r.width/2-8)+"px";b.style.top=(r.top-pr.top+r.height/2-8)+"px";
+    const a=Math.random()*Math.PI*2,d=50+Math.random()*60;
+    b.style.setProperty("--dx",Math.cos(a)*d+"px");b.style.setProperty("--dy",(Math.sin(a)*d-40)+"px");
+    $("path").append(b);setTimeout(()=>b.remove(),950)}
+}
+const ticked=new Set();
+function open(i){
+  const s=cur.stages[i];if(i>cur.done)return;ticked.clear();const fin=i<cur.done;
+  const sh=$("sheet");sh.replaceChildren(el("h2",{textContent:s.title}),el("p",{textContent:s.description||""}));
+  s.tasks.forEach((t,k)=>{const d=el("div",{className:"task"+(fin?" on":"")},el("b",{textContent:fin?"✓":""}),el("span",{textContent:t}));
+    if(!fin)d.onclick=()=>{if(ticked.has(k))ticked.delete(k);else ticked.add(k);d.classList.toggle("on");d.firstChild.textContent=ticked.has(k)?"✓":"";ok.disabled=ticked.size<s.tasks.length};sh.append(d)});
+  const ok=el("button",{className:"btn g",textContent:"Dash through! +50 rings",disabled:true,onclick:()=>complete(i)});
+  const cl=el("button",{className:fin?"btn":"x",textContent:fin?"Close":"Not now",onclick:()=>$("modal").classList.remove("on")});
+  sh.append(...(fin?[cl]:[ok,cl]));$("modal").classList.add("on");
+}
+function complete(i){
+  $("modal").classList.remove("on");
+  const nodes=document.querySelectorAll(".node"),n=nodes[i];
+  cur.done=i+1;cur.rings+=50;
+  const today=new Date().toDateString();
+  if(stats.last!==today){stats.streak=(stats.last===new Date(Date.now()-864e5).toDateString()?stats.streak+1:1);stats.last=today}
+  const dk=dayKey(new Date());stats.days=stats.days||[];if(!stats.days.includes(dk))stats.days.push(dk);stats.days=stats.days.slice(-400);
+  const fin=cur.done>=cur.stages.length;if(fin)cur.rings+=100;
+  persist(cur);persistStats();hud();burst(n,12);
+  n.className=n.className.replace("cur","done");n.firstChild.textContent="★";
+  const rn=$("runner");rn.classList.add("dash");const next=Math.min(i+1,cur.stages.length-1);place(next,true);
+  setTimeout(()=>{rn.classList.remove("dash");const nx=nodes[next];
+    if(next>i){nx.className=nx.className.replace("locked","cur");nx.firstChild.textContent="▶"}
+    burst(nx,8);$("pb").style.width=(cur.done/cur.stages.length*100)+"%";
+    if(fin){for(let k=0;k<5;k++)setTimeout(()=>burst(nx,14),k*200);$("rs").textContent="🏁 Goal reached! +100 bonus rings"}
+  },950);
+}
+function norm(j,q){
+  if(!j||!Array.isArray(j.stages)||!j.stages.length)throw{code:"bad"};
+  return{title:String(j.title||q).slice(0,60),summary:String(j.summary||""),stages:j.stages.slice(0,10).map(s=>{
+    const t=(Array.isArray(s.tasks)?s.tasks:[]).map(String).filter(Boolean).slice(0,5);
+    return{title:String(s.title||"Step"),description:String(s.description||""),tasks:t.length?t:["Do this step"]}})};
+}
+const FMT='Return ONLY JSON: {"title":string (max 6 words),"summary":string (one sentence),"stages":[{"title":string (max 4 words),"description":string (one sentence),"tasks":[string,string,string]}]}. Tasks are concrete, small, doable actions.';
+function errMsg(e){const c=e&&e.code;return c==="not_granted"?"Access was declined. Allow it to continue.":c==="rate_limited"?"Too many requests. Wait a moment and try again.":c==="none"?"AI isn’t available here. Open this page signed in to claude.ai.":"That didn’t work. Try rephrasing."}
+async function ask(text){const s=await claude.use("sample");if(!s)throw{code:"none"};return s.json(text)}
+function tmpl(q){
+  const g=q.length>40?q.slice(0,40)+"…":q;
+  const S=[["Define your goal","Get clear on what success looks like.",["Write what “"+g+"” means to you","Set a deadline","List why it matters"]],
+  ["Learn the basics","Build a simple foundation.",["Find 2 good beginner resources","Learn the key terms","Take notes on the core ideas"]],
+  ["Make a plan","Break the goal into weekly steps.",["Split the goal into 4 milestones","Schedule practice time","Gather tools or materials"]],
+  ["Start practicing","Do the thing, imperfectly.",["Do a first small attempt","Note what was hard","Repeat 3 times this week"]],
+  ["Go deeper","Tackle the harder parts.",["Pick your weakest area","Find an example from an expert","Practice it daily for a week"]],
+  ["Build something real","Apply it to a real project.",["Choose a small real project","Work on it for a set time","Ask someone for feedback"]],
+  ["Review and share","Lock in what you learned.",["Review your progress","Write down what worked","Share your result or teach someone"]]];
+  return{title:g,summary:"A starter roadmap for your goal. Edit it to make it yours.",stages:S.map(x=>({title:x[0],description:x[1],tasks:x[2]}))};
+}
+$("go").onclick=async()=>{
+  const q=$("prompt").value.trim();$("err").textContent="";
+  if(q.length<3){$("err").textContent="Type a goal first.";return}
+  $("hero").classList.add("hide");$("spin").classList.add("on");
+  try{
+    let j;try{j=norm(await ask('You build learning roadmaps. Goal: "'+q.replace(/"/g,"'")+'". Use 7 stages ordered from beginner to finished goal. '+FMT),q)}
+    catch(e){const c=e&&e.code;if(c==="not_granted"||c==="rate_limited")throw e;j=tmpl(q)}
+    const r={id:"r"+Date.now(),pid:active,...j,done:0,rings:0,created:Date.now()};
+    await persist(r);$("spin").classList.remove("on");openRoad(r);
+  }catch(e){$("spin").classList.remove("on");show("hero");$("err").textContent=errMsg(e)}
+};
+$("edit").onclick=()=>{
+  const d=JSON.parse(JSON.stringify(cur)),sh=$("sheet"),box=el("div");
+  const ti=el("input",{className:"inp",value:d.title,placeholder:"Roadmap name",oninput:()=>d.title=ti.value});
+  const ai=el("textarea",{placeholder:"Ask AI to change it, e.g. make it shorter, add a project stage, focus on beginners…"});
+  const aerr=el("div",{className:"err"});
+  const ab=el("button",{className:"btn",textContent:"Update with AI"});
+  function paint(){box.replaceChildren();d.stages.forEach((s,i)=>{
+    const t=el("input",{className:"inp",value:s.title,oninput:()=>s.title=t.value});
+    const k=el("textarea",{value:s.tasks.join("\n"),oninput:()=>s.tasks=k.value.split("\n").map(x=>x.trim()).filter(Boolean)});
+    box.append(el("div",{className:"ed"},el("b",{textContent:"Stage "+(i+1)}),t,k,el("button",{className:"x r",textContent:"Remove stage",onclick:()=>{if(d.stages.length>1){d.stages.splice(i,1);paint()}}})))})}
+  paint();
+  ab.onclick=async()=>{
+    const q=ai.value.trim();if(!q)return;aerr.textContent="";ab.disabled=true;ab.textContent="Thinking…";
+    try{const j=norm(await ask('Here is a learning roadmap as JSON: '+JSON.stringify({title:d.title,summary:d.summary,stages:d.stages})+'\nChange it as requested: "'+q.replace(/"/g,"'")+'". Keep what the person didn’t ask to change. '+FMT),d.title);
+      d.title=j.title;d.summary=j.summary;d.stages=j.stages;ti.value=d.title;ai.value="";paint()}
+    catch(e){aerr.textContent=errMsg(e)}
+    ab.disabled=false;ab.textContent="Update with AI"};
+  let sure=false;
+  const del=el("button",{className:"x r",textContent:"Delete this roadmap",onclick:async()=>{
+    if(!sure){sure=true;del.textContent="Tap again to delete for good";return}
+    $("modal").classList.remove("on");await removeRoad(cur);home()}});
+  sh.replaceChildren(el("h2",{textContent:"Edit roadmap"}),ti,ai,ab,aerr,el("p",{textContent:"Or change things by hand:"}),box,
+    el("button",{className:"mini",textContent:"＋ Add stage",onclick:()=>{if(d.stages.length<12){d.stages.push({title:"New stage",description:"",tasks:["First task"]});paint()}}}),
+    el("div",{style:"height:12px"}),
+    el("button",{className:"btn g",textContent:"Save changes",onclick:async()=>{
+      d.stages.forEach(s=>{if(!s.tasks.length)s.tasks=["Do this step"];if(!s.title.trim())s.title="Step"});
+      cur.title=(d.title||"").trim()||cur.title;cur.summary=d.summary;cur.stages=d.stages;
+      await persist(cur);$("modal").classList.remove("on");renderRoad()}}),
+    el("button",{className:"x",textContent:"Cancel",onclick:()=>$("modal").classList.remove("on")}),del);
+  $("modal").classList.add("on");
+};
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on")};
+window.addEventListener("resize",()=>{if(cur&&!onHome&&!$("road").classList.contains("hide"))place(Math.min(cur.done,cur.stages.length-1),false)});
+let calM=new Date();calM.setDate(1);
+const stat=(i,n,l)=>el('div',{className:'stat'},el('b',{textContent:i+' '+n}),el('small',{textContent:l}));
+function profile(){
+  show('prof');hud();const R=$('prof');R.replaceChildren();
+  const tot=mine().reduce((a,r)=>a+r.rings,0),days=new Set(stats.days||[]);
+  const av=el('div',{className:'bigav'});avatarFill(av);
+  R.append(el('div',{className:'top'},el('button',{className:'mini',textContent:'\u2190 My roadmaps',onclick:home})));
+  R.append(el('div',{className:'hero pc'},av,el('h1',{textContent:'Your profile'}),el('div',{className:'note',textContent:'Saved on this device'}),el('div',{className:'stats'},stat('\ud83d\udd25',liveStreak(),'day streak'),stat('\ud83d\udfe1',tot,'rings'),stat('\ud83d\uddfa\ufe0f',mine().length,'roadmaps'))));
+  const y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),g=el('div',{className:'cal'});
+  ['S','M','T','W','T','F','S'].forEach(d=>g.append(el('i',{className:'dh',textContent:d})));
+  for(let k=0;k<first;k++)g.append(el('i'));
+  let n=0;const tk=dayKey(new Date());
+  for(let d=1;d<=dim;d++){const key=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),on=days.has(key);if(on)n++;
+    g.append(el('i',{className:'dd'+(on?' on':'')+(key===tk?' td':''),textContent:d}))}
+  const nav=dl=>()=>{calM.setMonth(calM.getMonth()+dl);profile()};
+  R.append(el('div',{className:'hero'},el('div',{className:'cm'},el('button',{className:'mini',textContent:'\u2039',onclick:nav(-1)}),el('b',{textContent:calM.toLocaleString(undefined,{month:'long',year:'numeric'})}),el('button',{className:'mini',textContent:'\u203a',onclick:nav(1)})),g,el('div',{className:'note',textContent:n+' active day'+(n===1?'':'s')+' this month \u00b7 gold days = you finished a stage'})));
+  let sure=false;
+  const del=el('button',{className:'x r',textContent:'Delete all my RoadDash data',onclick:async()=>{
+    if(!sure){sure=true;del.textContent='Tap again: all roadmaps, rings and streaks are deleted for good';return}
+    await wipe();home()}});
+  R.append(el('div',{className:'hero'},del));
+}
+async function wipe(){
+  const rs=mine();roads=roads.filter(r=>r.pid!==active);smap[active]={streak:0,last:'',days:[]};sync();
+  if(col){const dd=async id=>{try{await col.doc(id).delete()}catch(e){}};for(const r of rs)await dd(r.id);await dd('stats')}else lsave();
+}
+$('me').onclick=profile;
+init();
+</script>
+</body>
+</html>
